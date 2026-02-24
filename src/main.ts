@@ -342,6 +342,8 @@ export default class UnmarkdownPlugin extends Plugin {
           slug: defaultSlug,
           visibility: this.settings.defaultVisibility,
           templateId: this.settings.defaultTemplate,
+          themeMode: "light",
+          pageWidth: "standard",
         },
         templates,
         isPro,
@@ -365,6 +367,7 @@ export default class UnmarkdownPlugin extends Plugin {
         title: modal.title,
         content: markdown,
         template_id: modal.templateId,
+        theme_mode: modal.themeMode,
       });
 
       // Publish
@@ -372,6 +375,7 @@ export default class UnmarkdownPlugin extends Plugin {
         slug: modal.slug || undefined,
         visibility: modal.visibility,
         hide_badge: modal.hideBadge,
+        page_width: modal.pageWidth,
       });
 
       // Write frontmatter
