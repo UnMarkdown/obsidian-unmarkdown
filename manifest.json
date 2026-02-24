@@ -1,0 +1,12 @@
+{
+  "id": "unmarkdown",
+  "name": "Unmarkdown",
+  "version": "1.0.0",
+  "minAppVersion": "1.5.0",
+  "description": "Copy notes as formatted Google Docs, Word, Slack, OneNote, Email, or Plain Text. Publish notes to the web with 62 templates.",
+  "author": "Leonard Kim",
+  "authorUrl": "https://unmarkdown.com",
+  "helpUrl": "https://docs.unmarkdown.com/integrations/overview",
+  "fundingUrl": "",
+  "isDesktopOnly": false
+}
