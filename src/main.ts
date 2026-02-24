@@ -325,33 +325,49 @@ export default class UnmarkdownPlugin extends Plugin {
 
   async publishFile(file: TFile): Promise<void> {
     const existingId = getUnmarkdownId(this.app, file);
+    const templates = await this.loadTemplates();
+    const isPro = this.settings.cachedTier === "pro";
+
+    // Pre-fill modal with current document settings if re-publishing
+    let currentTemplate = this.settings.defaultTemplate;
+    let currentTheme: "light" | "dark" = "light";
+    let currentPageWidth: "standard" | "wide" | "full" = "standard";
+    let currentSlug = slugify(file.basename);
+    let currentVisibility = this.settings.defaultVisibility;
 
     if (existingId) {
-      // Re-publish existing document
-      await this.updateAndPublish(file, existingId);
-    } else {
-      // First-time publish: show modal
-      const templates = await this.loadTemplates();
-      const isPro = this.settings.cachedTier === "pro";
-      const defaultSlug = slugify(file.basename);
+      try {
+        const doc = await this.api.getDocument(existingId);
+        currentTemplate = doc.template_id || currentTemplate;
+        currentTheme = doc.theme_mode === "dark" ? "dark" : "light";
+        currentPageWidth = (doc.page_width as "standard" | "wide" | "full") || "standard";
+        currentSlug = doc.slug || currentSlug;
+        currentVisibility = (doc.visibility as "link" | "public") || currentVisibility;
+      } catch {
+        // Document may be deleted, we'll handle that on submit
+      }
+    }
 
-      new PublishModal(
-        this.app,
-        {
-          title: file.basename,
-          slug: defaultSlug,
-          visibility: this.settings.defaultVisibility,
-          templateId: this.settings.defaultTemplate,
-          themeMode: "light",
-          pageWidth: "standard",
-        },
-        templates,
-        isPro,
-        async (result: PublishModalResult) => {
+    new PublishModal(
+      this.app,
+      {
+        title: file.basename,
+        slug: currentSlug,
+        visibility: currentVisibility,
+        templateId: currentTemplate,
+        themeMode: currentTheme,
+        pageWidth: currentPageWidth,
+      },
+      templates,
+      isPro,
+      async (result: PublishModalResult) => {
+        if (existingId) {
+          await this.updateAndPublish(file, existingId, result);
+        } else {
           await this.createAndPublish(file, result);
         }
-      ).open();
-    }
+      }
+    ).open();
   }
 
   private async createAndPublish(
@@ -362,7 +378,6 @@ export default class UnmarkdownPlugin extends Plugin {
       const content = await this.app.vault.read(file);
       const markdown = preprocessObsidianMarkdown(content);
 
-      // Create document
       const doc = await this.api.createDocument({
         title: modal.title,
         content: markdown,
@@ -370,7 +385,6 @@ export default class UnmarkdownPlugin extends Plugin {
         theme_mode: modal.themeMode,
       });
 
-      // Publish
       const pub = await this.api.publishDocument(doc.id, {
         slug: modal.slug || undefined,
         visibility: modal.visibility,
@@ -378,17 +392,12 @@ export default class UnmarkdownPlugin extends Plugin {
         page_width: modal.pageWidth,
       });
 
-      // Write frontmatter
       await setUnmarkdownFields(this.app, file, doc.id, pub.published_url);
-
-      // Copy URL to clipboard
       await writeTextToClipboard(pub.published_url);
-
       new Notice("Published! URL copied to clipboard.");
     } catch (err) {
       if (err instanceof APIError && err.status === 409) {
         new Notice("URL slug already taken. Choose a different one.");
-        // Re-open modal by calling publishFile again
         await this.publishFile(file);
         return;
       }
@@ -398,38 +407,38 @@ export default class UnmarkdownPlugin extends Plugin {
 
   private async updateAndPublish(
     file: TFile,
-    docId: string
+    docId: string,
+    modal: PublishModalResult
   ): Promise<void> {
     try {
       const content = await this.app.vault.read(file);
       const markdown = preprocessObsidianMarkdown(content);
 
-      // Update document content
       await this.api.updateDocument(docId, {
         content: markdown,
+        template_id: modal.templateId,
+        theme_mode: modal.themeMode,
       });
 
-      // Publish (or re-publish)
-      const pub = await this.api.publishDocument(docId);
+      const pub = await this.api.publishDocument(docId, {
+        slug: modal.slug || undefined,
+        visibility: modal.visibility,
+        hide_badge: modal.hideBadge,
+        page_width: modal.pageWidth,
+      });
 
-      // Update frontmatter URL (in case it changed)
       await setUnmarkdownFields(this.app, file, docId, pub.published_url);
-
-      // Copy URL to clipboard
       await writeTextToClipboard(pub.published_url);
-
       new Notice("Updated and published! URL copied to clipboard.");
     } catch (err) {
-      if (err instanceof APIError && err.status === 404) {
-        new Notice(
-          "Document not found on Unmarkdown. It may have been deleted. Publishing as new."
-        );
-        // Clear the old ID and re-publish as new
+      // Document was deleted on Unmarkdown, re-create it
+      if (err instanceof APIError && (err.status === 404 || err.status === 400)) {
+        new Notice("Document not found on Unmarkdown. Creating a new one.");
         await this.app.fileManager.processFrontMatter(file, (fm) => {
           delete fm["unmarkdown_id"];
           delete fm["unmarkdown_url"];
         });
-        await this.publishFile(file);
+        await this.createAndPublish(file, modal);
         return;
       }
       this.handleApiError(err, "Update");
