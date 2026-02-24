@@ -301,7 +301,8 @@ export default class UnmarkdownPlugin extends Plugin {
       const result = await this.api.convert(
         markdown,
         destination,
-        this.settings.defaultTemplate
+        this.settings.defaultTemplate,
+        "light"
       );
 
       if (destination === "slack" || destination === "plain-text") {
