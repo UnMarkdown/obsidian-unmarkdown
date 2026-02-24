@@ -335,6 +335,7 @@ export default class UnmarkdownPlugin extends Plugin {
     let currentSlug = slugify(file.basename);
     let currentVisibility = this.settings.defaultVisibility;
 
+    let docExists = false;
     if (existingId) {
       try {
         const doc = await this.api.getDocument(existingId);
@@ -343,8 +344,13 @@ export default class UnmarkdownPlugin extends Plugin {
         currentPageWidth = (doc.page_width as "standard" | "wide" | "full") || "standard";
         currentSlug = doc.slug || currentSlug;
         currentVisibility = (doc.visibility as "link" | "public") || currentVisibility;
+        docExists = true;
       } catch {
-        // Document may be deleted, we'll handle that on submit
+        // Document was deleted on Unmarkdown, clear stale frontmatter
+        await this.app.fileManager.processFrontMatter(file, (fm) => {
+          delete fm["unmarkdown_id"];
+          delete fm["unmarkdown_url"];
+        });
       }
     }
 
@@ -361,7 +367,7 @@ export default class UnmarkdownPlugin extends Plugin {
       templates,
       isPro,
       async (result: PublishModalResult) => {
-        if (existingId) {
+        if (docExists && existingId) {
           await this.updateAndPublish(file, existingId, result);
         } else {
           await this.createAndPublish(file, result);
