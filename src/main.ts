@@ -42,6 +42,15 @@ import {
 
 const USAGE_REFRESH_INTERVAL = 5 * 60 * 1000; // 5 minutes
 
+/** Obsidian internal settings API (not part of the public type definitions). */
+interface AppWithSettings {
+  setting?: {
+    open(): void;
+    openTabById(id: string): void;
+    activeTab?: { display?(): void };
+  };
+}
+
 export default class UnmarkdownPlugin extends Plugin {
   settings: UnmarkdownSettings = DEFAULT_SETTINGS;
   api!: UnmarkdownAPI;
@@ -50,66 +59,69 @@ export default class UnmarkdownPlugin extends Plugin {
   private usageIntervalId: number | null = null;
   private cachedTemplates: TemplateResponse[] = [];
 
-  async onload(): Promise<void> {
-    await this.loadSettings();
+  onload(): void {
+    void this.loadSettings().then(() => {
+      this.api = new UnmarkdownAPI(this);
 
-    this.api = new UnmarkdownAPI(this);
+      // Register protocol handler for OAuth callback
+      this.registerObsidianProtocolHandler(
+        "unmarkdown-auth",
+        (params) => {
+          void handleOAuthCallback(this, params).then(() => {
+            this.updateStatusBar();
+            // Refresh settings tab if open
+            const setting = (
+              this.app as unknown as AppWithSettings
+            ).setting;
+            setting?.activeTab?.display?.();
+          });
+        }
+      );
 
-    // Register protocol handler for OAuth callback
-    this.registerObsidianProtocolHandler(
-      "unmarkdown-auth",
-      async (params) => {
-        await handleOAuthCallback(this, params);
+      // Register sidebar view
+      this.registerView(VIEW_TYPE_PUBLISHED, (leaf) => {
+        return new PublishedPanel(leaf, this);
+      });
+
+      // Register commands
+      registerCommands(this);
+
+      // Register context menus
+      registerFileMenu(this);
+      registerEditorMenu(this);
+
+      // Add ribbon icon
+      this.updateRibbonIcon();
+
+      // Add status bar (desktop only)
+      if (Platform.isDesktop) {
+        this.statusBarEl = this.addStatusBarItem();
         this.updateStatusBar();
-        // Refresh settings tab if open
-        // eslint-disable-next-line @typescript-eslint/no-explicit-any
-        (this.app as any).setting?.activeTab?.display?.();
       }
-    );
 
-    // Register sidebar view
-    this.registerView(VIEW_TYPE_PUBLISHED, (leaf) => {
-      return new PublishedPanel(leaf, this);
-    });
+      // Add settings tab
+      this.addSettingTab(new UnmarkdownSettingTab(this.app, this));
 
-    // Register commands
-    registerCommands(this);
-
-    // Register context menus
-    registerFileMenu(this);
-    registerEditorMenu(this);
-
-    // Add ribbon icon
-    this.updateRibbonIcon();
-
-    // Add status bar (desktop only)
-    if (Platform.isDesktop) {
-      this.statusBarEl = this.addStatusBarItem();
-      this.updateStatusBar();
-    }
-
-    // Add settings tab
-    this.addSettingTab(new UnmarkdownSettingTab(this.app, this));
-
-    // Refresh account info on load if connected
-    if (this.isAuthenticated()) {
-      this.refreshAccountInfo();
-    }
-
-    // Periodic usage refresh
-    this.usageIntervalId = window.setInterval(() => {
+      // Refresh account info on load if connected
       if (this.isAuthenticated()) {
-        this.refreshAccountInfo();
+        void this.refreshAccountInfo();
       }
-    }, USAGE_REFRESH_INTERVAL);
-    this.register(() => {
-      if (this.usageIntervalId !== null) {
-        window.clearInterval(this.usageIntervalId);
-      }
+
+      // Periodic usage refresh
+      this.usageIntervalId = window.setInterval(() => {
+        if (this.isAuthenticated()) {
+          void this.refreshAccountInfo();
+        }
+      }, USAGE_REFRESH_INTERVAL);
+      this.register(() => {
+        if (this.usageIntervalId !== null) {
+          window.clearInterval(this.usageIntervalId);
+        }
+      });
     });
   }
 
-  async onunload(): Promise<void> {
+  onunload(): void {
     // Views are automatically cleaned up by Obsidian
   }
 
@@ -174,7 +186,7 @@ export default class UnmarkdownPlugin extends Plugin {
 
     this.ribbonIconEl = this.addRibbonIcon(
       "clipboard-copy",
-      "Unmarkdown: Quick convert",
+      "Unmarkdown: quick convert",
       (evt) => {
         if (!this.isAuthenticated()) {
           this.promptConnect();
@@ -187,17 +199,17 @@ export default class UnmarkdownPlugin extends Plugin {
             item
               .setTitle(dest.name)
               .setIcon(dest.icon)
-              .onClick(async () => {
+              .onClick(() => {
                 const file = this.app.workspace.getActiveFile();
                 if (file && file.extension === "md") {
-                  await this.copyFileForDestination(file, dest.id);
+                  void this.copyFileForDestination(file, dest.id);
                 } else {
                   new Notice("Open a markdown file first.");
                 }
               });
           });
         }
-        menu.showAtMouseEvent(evt as MouseEvent);
+        menu.showAtMouseEvent(evt);
       }
     );
   }
@@ -215,12 +227,10 @@ export default class UnmarkdownPlugin extends Plugin {
     }
 
     if (!this.isAuthenticated()) {
-      this.statusBarEl.setText("Unmarkdown: Not connected");
-      this.statusBarEl.style.cursor = "pointer";
+      this.statusBarEl.setText("Unmarkdown: not connected");
+      this.statusBarEl.addClass("unmarkdown-status-clickable");
       this.statusBarEl.onclick = () => {
-        // Open settings
-        // eslint-disable-next-line @typescript-eslint/no-explicit-any
-        const setting = (this.app as any).setting;
+        const setting = (this.app as unknown as AppWithSettings).setting;
         setting?.open();
         setting?.openTabById(this.manifest.id);
       };
@@ -237,7 +247,7 @@ export default class UnmarkdownPlugin extends Plugin {
     } else {
       this.statusBarEl.setText(`Unmarkdown: ${tier}`);
     }
-    this.statusBarEl.style.cursor = "default";
+    this.statusBarEl.removeClass("unmarkdown-status-clickable");
     this.statusBarEl.onclick = null;
   }
 
@@ -366,11 +376,11 @@ export default class UnmarkdownPlugin extends Plugin {
       },
       templates,
       isPro,
-      async (result: PublishModalResult) => {
+      (result: PublishModalResult) => {
         if (docExists && existingId) {
-          await this.updateAndPublish(file, existingId, result);
+          void this.updateAndPublish(file, existingId, result);
         } else {
-          await this.createAndPublish(file, result);
+          void this.createAndPublish(file, result);
         }
       }
     ).open();

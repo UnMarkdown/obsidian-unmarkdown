@@ -170,8 +170,8 @@ export const DESTINATIONS: Destination[] = [
   { id: "word", name: "Copy for Word", icon: "file-text" },
   { id: "slack", name: "Copy for Slack", icon: "hash" },
   { id: "onenote", name: "Copy for OneNote", icon: "book-open" },
-  { id: "email", name: "Copy for Email", icon: "mail" },
-  { id: "plain-text", name: "Copy as Plain Text", icon: "type" },
+  { id: "email", name: "Copy for email", icon: "mail" },
+  { id: "plain-text", name: "Copy as plain text", icon: "type" },
 ];
 
 export const DESTINATION_LABELS: Record<string, string> = {
@@ -179,6 +179,6 @@ export const DESTINATION_LABELS: Record<string, string> = {
   word: "Word",
   slack: "Slack",
   onenote: "OneNote",
-  email: "Email",
-  "plain-text": "Plain Text",
+  email: "email",
+  "plain-text": "plain text",
 };

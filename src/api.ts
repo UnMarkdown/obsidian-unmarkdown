@@ -224,7 +224,7 @@ export class UnmarkdownAPI {
     );
     this.throwIfError(status, json);
     // API returns { data: [...], total: N }
-    const data = (json as Record<string, unknown>).data;
+    const data = json.data;
     if (Array.isArray(data)) {
       return data as TemplateResponse[];
     }

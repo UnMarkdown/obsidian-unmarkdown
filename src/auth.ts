@@ -185,5 +185,5 @@ export async function disconnectAccount(
 function clearPendingOAuth(plugin: UnmarkdownPlugin): void {
   plugin.settings.pendingOAuthVerifier = "";
   plugin.settings.pendingOAuthState = "";
-  plugin.saveSettings();
+  void plugin.saveSettings();
 }

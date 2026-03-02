@@ -15,13 +15,13 @@ export function registerCommands(plugin: UnmarkdownPlugin): void {
     plugin.addCommand({
       id: `copy-for-${dest.id}`,
       name: dest.name,
-      editorCallback: async (editor) => {
+      editorCallback: (editor) => {
         if (!plugin.isAuthenticated()) {
           plugin.promptConnect();
           return;
         }
         const markdown = editor.getSelection() || editor.getValue();
-        await plugin.convertAndCopy(markdown, dest.id);
+        void plugin.convertAndCopy(markdown, dest.id);
       },
     });
   }
@@ -30,13 +30,13 @@ export function registerCommands(plugin: UnmarkdownPlugin): void {
   plugin.addCommand({
     id: "copy-default",
     name: `Copy for default destination`,
-    editorCallback: async (editor) => {
+    editorCallback: (editor) => {
       if (!plugin.isAuthenticated()) {
         plugin.promptConnect();
         return;
       }
       const markdown = editor.getSelection() || editor.getValue();
-      await plugin.convertAndCopy(
+      void plugin.convertAndCopy(
         markdown,
         plugin.settings.defaultDestination
       );
@@ -53,7 +53,7 @@ export function registerCommands(plugin: UnmarkdownPlugin): void {
         return false;
       }
       if (!checking) {
-        plugin.publishFile(file);
+        void plugin.publishFile(file);
       }
       return true;
     },
@@ -71,7 +71,7 @@ export function registerCommands(plugin: UnmarkdownPlugin): void {
       const id = getUnmarkdownId(plugin.app, file);
       if (!id) return false;
       if (!checking) {
-        plugin.updatePublishedFile(file);
+        void plugin.updatePublishedFile(file);
       }
       return true;
     },
@@ -89,7 +89,7 @@ export function registerCommands(plugin: UnmarkdownPlugin): void {
       const url = getUnmarkdownUrl(plugin.app, file);
       if (!url) return false;
       if (!checking) {
-        plugin.unpublishFile(file);
+        void plugin.unpublishFile(file);
       }
       return true;
     },
@@ -116,7 +116,7 @@ export function registerCommands(plugin: UnmarkdownPlugin): void {
     id: "open-published-panel",
     name: "Open published notes panel",
     callback: () => {
-      plugin.activatePublishedPanel();
+      void plugin.activatePublishedPanel();
     },
   });
 
@@ -132,7 +132,7 @@ export function registerCommands(plugin: UnmarkdownPlugin): void {
       if (!checking) {
         const folder = file.parent;
         if (folder) {
-          plugin.batchPublishFolder(folder);
+          void plugin.batchPublishFolder(folder);
         }
       }
       return true;

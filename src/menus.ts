@@ -13,22 +13,22 @@ export function registerFileMenu(plugin: UnmarkdownPlugin): void {
   plugin.registerEvent(
     plugin.app.workspace.on("file-menu", (menu, file) => {
       if (file instanceof TFile && file.extension === "md") {
-        addCopySubmenu(menu, plugin, async (dest) => {
-          await plugin.copyFileForDestination(file, dest);
+        addCopySubmenu(menu, plugin, (dest) => {
+          return plugin.copyFileForDestination(file, dest);
         });
 
         menu.addItem((item) => {
           item
             .setTitle("Publish to Unmarkdown")
             .setIcon("globe")
-            .onClick(async () => {
+            .onClick(() => {
               if (!plugin.isAuthenticated()) {
                 new Notice(
                   "Connect your Unmarkdown account first. Open Settings > Unmarkdown."
                 );
                 return;
               }
-              await plugin.publishFile(file);
+              void plugin.publishFile(file);
             });
         });
       }
@@ -38,7 +38,7 @@ export function registerFileMenu(plugin: UnmarkdownPlugin): void {
           item
             .setTitle("Publish folder to Unmarkdown")
             .setIcon("globe")
-            .onClick(async () => {
+            .onClick(() => {
               if (!plugin.isAuthenticated()) {
                 new Notice(
                   "Connect your Unmarkdown account first. Open Settings > Unmarkdown."
@@ -51,7 +51,7 @@ export function registerFileMenu(plugin: UnmarkdownPlugin): void {
                 );
                 return;
               }
-              await plugin.batchPublishFolder(file);
+              void plugin.batchPublishFolder(file);
             });
         });
       }
@@ -65,16 +65,16 @@ export function registerFileMenu(plugin: UnmarkdownPlugin): void {
 export function registerEditorMenu(plugin: UnmarkdownPlugin): void {
   plugin.registerEvent(
     plugin.app.workspace.on("editor-menu", (menu, editor, info) => {
-      addCopySubmenu(menu, plugin, async (dest) => {
+      addCopySubmenu(menu, plugin, (dest) => {
         const markdown = editor.getSelection() || editor.getValue();
-        await plugin.convertAndCopy(markdown, dest);
+        return plugin.convertAndCopy(markdown, dest);
       });
 
       menu.addItem((item) => {
         item
           .setTitle("Publish to Unmarkdown")
           .setIcon("globe")
-          .onClick(async () => {
+          .onClick(() => {
             if (!plugin.isAuthenticated()) {
               new Notice(
                 "Connect your Unmarkdown account first. Open Settings > Unmarkdown."
@@ -83,7 +83,7 @@ export function registerEditorMenu(plugin: UnmarkdownPlugin): void {
             }
             const file = getFileFromInfo(plugin, info);
             if (file) {
-              await plugin.publishFile(file);
+              void plugin.publishFile(file);
             }
           });
       });
@@ -105,14 +105,14 @@ function addCopySubmenu(
         sub
           .setTitle(dest.name)
           .setIcon(dest.icon)
-          .onClick(async () => {
+          .onClick(() => {
             if (!plugin.isAuthenticated()) {
               new Notice(
                 "Connect your Unmarkdown account first. Open Settings > Unmarkdown."
               );
               return;
             }
-            await handler(dest.id);
+            void handler(dest.id);
           });
       });
     }

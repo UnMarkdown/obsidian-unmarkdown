@@ -35,7 +35,7 @@ export class PublishedPanel extends ItemView {
     return "globe";
   }
 
-  async onOpen(): Promise<void> {
+  onOpen(): Promise<void> {
     this.render();
     // Refresh when metadata changes
     this.registerEvent(
@@ -43,10 +43,12 @@ export class PublishedPanel extends ItemView {
         this.render();
       })
     );
+    return Promise.resolve();
   }
 
-  async onClose(): Promise<void> {
+  onClose(): Promise<void> {
     this.contentEl.empty();
+    return Promise.resolve();
   }
 
   render(): void {
@@ -111,11 +113,10 @@ export class PublishedPanel extends ItemView {
 
     const btn = wrapper.createEl("button", {
       text: "Connect account",
-      cls: "mod-cta",
+      cls: "mod-cta unmarkdown-connect-btn",
     });
-    btn.style.marginTop = "12px";
     btn.addEventListener("click", () => {
-      startOAuthFlow(this.plugin);
+      void startOAuthFlow(this.plugin);
     });
   }
 
@@ -124,24 +125,17 @@ export class PublishedPanel extends ItemView {
     const titleRow = item.createDiv({ cls: "nav-file-title" });
 
     // Status dot
-    const dot = titleRow.createSpan({ cls: "status-dot" });
-    dot.style.display = "inline-block";
-    dot.style.width = "6px";
-    dot.style.height = "6px";
-    dot.style.borderRadius = "50%";
-    dot.style.marginRight = "6px";
-    dot.style.backgroundColor = note.url
-      ? "var(--color-green)"
-      : "var(--text-faint)";
+    titleRow.createSpan({
+      cls: `unmarkdown-status-dot ${note.url ? "is-published" : "is-draft"}`,
+    });
 
     // File name (clickable, opens in editor)
     const nameEl = titleRow.createSpan({
       text: note.file.basename,
-      cls: "nav-file-title-content",
+      cls: "nav-file-title-content unmarkdown-clickable",
     });
-    nameEl.style.cursor = "pointer";
     nameEl.addEventListener("click", () => {
-      this.app.workspace.openLinkText(note.file.path, "", false);
+      void this.app.workspace.openLinkText(note.file.path, "", false);
     });
 
     // Status label
@@ -156,10 +150,8 @@ export class PublishedPanel extends ItemView {
       const urlEl = urlRow.createEl("a", {
         text: note.url.replace("https://", ""),
         href: note.url,
-        cls: "external-link",
+        cls: "external-link unmarkdown-url",
       });
-      urlEl.style.fontSize = "var(--font-smallest)";
-      urlEl.style.color = "var(--text-faint)";
       urlEl.addEventListener("click", (e) => {
         e.preventDefault();
         window.open(note.url!);
@@ -167,29 +159,27 @@ export class PublishedPanel extends ItemView {
     }
 
     // Action buttons
-    const actions = item.createDiv({ cls: "nav-file-title" });
-    actions.style.gap = "4px";
-    actions.style.display = "flex";
+    const actions = item.createDiv({ cls: "nav-file-title unmarkdown-actions" });
 
     if (note.url) {
       const updateBtn = actions.createEl("button", {
         text: "Update",
-        cls: "clickable-icon",
+        cls: "clickable-icon unmarkdown-action-btn",
       });
-      updateBtn.style.fontSize = "var(--font-smallest)";
-      updateBtn.addEventListener("click", async () => {
-        await this.plugin.updatePublishedFile(note.file);
-        this.render();
+      updateBtn.addEventListener("click", () => {
+        void this.plugin.updatePublishedFile(note.file).then(() => {
+          this.render();
+        });
       });
 
       const unpubBtn = actions.createEl("button", {
         text: "Unpublish",
-        cls: "clickable-icon",
+        cls: "clickable-icon unmarkdown-action-btn",
       });
-      unpubBtn.style.fontSize = "var(--font-smallest)";
-      unpubBtn.addEventListener("click", async () => {
-        await this.plugin.unpublishFile(note.file);
-        this.render();
+      unpubBtn.addEventListener("click", () => {
+        void this.plugin.unpublishFile(note.file).then(() => {
+          this.render();
+        });
       });
     }
   }
