@@ -12,6 +12,13 @@ export default tseslint.config(
     },
     rules: {
       ...obsidianmd.configs.recommended.rules,
+      "obsidianmd/ui/sentence-case": [
+        "error",
+        {
+          enforceCamelCaseLower: true,
+          brands: ["Unmarkdown", "Unmarkdown Pro", "Pro", "Google Docs", "OneNote", "Word", "Slack", "Markdown"],
+        },
+      ],
       "no-console": ["error", { allow: ["error"] }],
       "@typescript-eslint/no-unused-vars": [
         "error",

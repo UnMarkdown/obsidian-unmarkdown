@@ -98,7 +98,7 @@ export class UnmarkdownSettingTab extends PluginSettingTab {
       .setDesc("Template used when publishing notes.")
       .addText((text) => {
         text
-          .setPlaceholder("swiss")
+          .setPlaceholder("Swiss")
           .setValue(this.plugin.settings.defaultTemplate)
           .onChange(async (value) => {
             this.plugin.settings.defaultTemplate = value || "swiss";

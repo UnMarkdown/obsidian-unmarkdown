@@ -64,7 +64,7 @@ export class PublishModal extends Modal {
 
     new Setting(contentEl).setName("URL slug").addText((text) => {
       text
-        .setPlaceholder("auto-generated")
+        .setPlaceholder("Auto-generated")
         .setValue(this.result.slug)
         .onChange((value) => {
           this.result.slug = value;

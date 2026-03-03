@@ -151,7 +151,7 @@ export default class UnmarkdownPlugin extends Plugin {
 
   promptConnect(): void {
     new Notice(
-      "Connect your Unmarkdown account first. Open Settings > Unmarkdown."
+      "Connect your Unmarkdown account first. Open settings > Unmarkdown."
     );
   }
 
@@ -204,7 +204,7 @@ export default class UnmarkdownPlugin extends Plugin {
                 if (file && file.extension === "md") {
                   void this.copyFileForDestination(file, dest.id);
                 } else {
-                  new Notice("Open a markdown file first.");
+                  new Notice("Open a Markdown file first.");
                 }
               });
           });
@@ -259,7 +259,7 @@ export default class UnmarkdownPlugin extends Plugin {
     const existing =
       this.app.workspace.getLeavesOfType(VIEW_TYPE_PUBLISHED);
     if (existing.length > 0) {
-      this.app.workspace.revealLeaf(existing[0]!);
+      await this.app.workspace.revealLeaf(existing[0]!);
       return;
     }
 
@@ -269,7 +269,7 @@ export default class UnmarkdownPlugin extends Plugin {
         type: VIEW_TYPE_PUBLISHED,
         active: true,
       });
-      this.app.workspace.revealLeaf(leaf);
+      await this.app.workspace.revealLeaf(leaf);
     }
   }
 
@@ -297,7 +297,7 @@ export default class UnmarkdownPlugin extends Plugin {
     }
 
     if (markdown.length > 100_000) {
-      new Notice("File too large. Maximum size is 100KB.");
+      new Notice("File too large. Maximum size is 100kb.");
       return;
     }
 
@@ -509,7 +509,7 @@ export default class UnmarkdownPlugin extends Plugin {
     );
 
     if (files.length === 0) {
-      new Notice("No markdown files in this folder.");
+      new Notice("No Markdown files in this folder.");
       return;
     }
 
@@ -608,7 +608,7 @@ export default class UnmarkdownPlugin extends Plugin {
       switch (err.status) {
         case 401:
           new Notice(
-            "Session expired. Reconnect in Settings > Unmarkdown."
+            "Session expired. Reconnect in settings > Unmarkdown."
           );
           break;
         case 403:

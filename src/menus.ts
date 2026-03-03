@@ -24,7 +24,7 @@ export function registerFileMenu(plugin: UnmarkdownPlugin): void {
             .onClick(() => {
               if (!plugin.isAuthenticated()) {
                 new Notice(
-                  "Connect your Unmarkdown account first. Open Settings > Unmarkdown."
+                  "Connect your Unmarkdown account first. Open settings > Unmarkdown."
                 );
                 return;
               }
@@ -41,7 +41,7 @@ export function registerFileMenu(plugin: UnmarkdownPlugin): void {
             .onClick(() => {
               if (!plugin.isAuthenticated()) {
                 new Notice(
-                  "Connect your Unmarkdown account first. Open Settings > Unmarkdown."
+                  "Connect your Unmarkdown account first. Open settings > Unmarkdown."
                 );
                 return;
               }
@@ -77,7 +77,7 @@ export function registerEditorMenu(plugin: UnmarkdownPlugin): void {
           .onClick(() => {
             if (!plugin.isAuthenticated()) {
               new Notice(
-                "Connect your Unmarkdown account first. Open Settings > Unmarkdown."
+                "Connect your Unmarkdown account first. Open settings > Unmarkdown."
               );
               return;
             }
@@ -108,7 +108,7 @@ function addCopySubmenu(
           .onClick(() => {
             if (!plugin.isAuthenticated()) {
               new Notice(
-                "Connect your Unmarkdown account first. Open Settings > Unmarkdown."
+                "Connect your Unmarkdown account first. Open settings > Unmarkdown."
               );
               return;
             }
