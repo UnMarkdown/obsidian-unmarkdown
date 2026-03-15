@@ -118,3 +118,4 @@ ln -s /path/to/obsidian-unmarkdown /path/to/vault/.obsidian/plugins/unmarkdown
 ## License
 
 MIT
+
