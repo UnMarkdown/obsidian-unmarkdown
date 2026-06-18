@@ -54,7 +54,7 @@ export class UnmarkdownSettingTab extends PluginSettingTab {
       new Setting(containerEl).addButton((btn) =>
         btn
           .setButtonText("Disconnect")
-          .setDestructive()
+          .setWarning()
           .onClick(async () => {
             await disconnectAccount(this.plugin);
             this.display();
