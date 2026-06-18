@@ -19,7 +19,6 @@ export async function writeToClipboard(
   // Parse via DOMParser to avoid direct innerHTML assignment
   const parser = new DOMParser();
   const parsed = parser.parseFromString(wrappedHtml, "text/html");
-  const importedBody = activeDocument.importNode(parsed.body, true);
 
   // Off-screen editable container using Obsidian's preferred DOM helpers
   const container = activeDocument.body.createDiv();
@@ -31,9 +30,16 @@ export async function writeToClipboard(
     opacity: "0",
     pointerEvents: "none",
   });
-  container.appendChild(importedBody);
+
+  // Import child nodes (not the body element itself — appending a <body> to a
+  // <div> is invalid and silently dropped by browsers)
+  for (const child of Array.from(parsed.body.childNodes)) {
+    container.appendChild(activeDocument.importNode(child, true));
+  }
 
   try {
+    // Focus is required — without it execCommand copies from the active editor
+    container.focus();
     const range = activeDocument.createRange();
     range.selectNodeContents(container);
     const sel = activeWindow.getSelection();
