@@ -37,7 +37,7 @@ export async function setUnmarkdownId(
   file: TFile,
   id: string
 ): Promise<void> {
-  await app.fileManager.processFrontMatter(file, (fm) => {
+  await app.fileManager.processFrontMatter(file, (fm: Record<string, unknown>) => {
     fm["unmarkdown_id"] = id;
   });
 }
@@ -50,7 +50,7 @@ export async function setUnmarkdownUrl(
   file: TFile,
   url: string
 ): Promise<void> {
-  await app.fileManager.processFrontMatter(file, (fm) => {
+  await app.fileManager.processFrontMatter(file, (fm: Record<string, unknown>) => {
     fm["unmarkdown_url"] = url;
   });
 }
@@ -62,7 +62,7 @@ export async function removeUnmarkdownUrl(
   app: App,
   file: TFile
 ): Promise<void> {
-  await app.fileManager.processFrontMatter(file, (fm) => {
+  await app.fileManager.processFrontMatter(file, (fm: Record<string, unknown>) => {
     delete fm["unmarkdown_url"];
   });
 }
@@ -76,7 +76,7 @@ export async function setUnmarkdownFields(
   id: string,
   url: string
 ): Promise<void> {
-  await app.fileManager.processFrontMatter(file, (fm) => {
+  await app.fileManager.processFrontMatter(file, (fm: Record<string, unknown>) => {
     fm["unmarkdown_id"] = id;
     fm["unmarkdown_url"] = url;
   });

@@ -1,6 +1,6 @@
 {
   "name": "obsidian-unmarkdown",
-  "version": "1.0.1",
+  "version": "1.0.2",
   "description": "Copy notes as formatted Google Docs, Word, Slack, OneNote, Email, or Plain Text. Publish notes to the web with 62 templates.",
   "main": "main.js",
   "scripts": {
@@ -27,6 +27,6 @@
     "vitest": "^3.1.0"
   },
   "dependencies": {
-    "obsidian": "latest"
+    "obsidian": "^1.13.1"
   }
 }

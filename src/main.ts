@@ -133,7 +133,7 @@ export default class UnmarkdownPlugin extends Plugin {
     this.settings = Object.assign(
       {},
       DEFAULT_SETTINGS,
-      await this.loadData()
+      (await this.loadData()) as Partial<UnmarkdownSettings>
     );
   }
 
@@ -357,7 +357,7 @@ export default class UnmarkdownPlugin extends Plugin {
         docExists = true;
       } catch {
         // Document was deleted on Unmarkdown, clear stale frontmatter
-        await this.app.fileManager.processFrontMatter(file, (fm) => {
+        await this.app.fileManager.processFrontMatter(file, (fm: Record<string, unknown>) => {
           delete fm["unmarkdown_id"];
           delete fm["unmarkdown_url"];
         });
@@ -450,7 +450,7 @@ export default class UnmarkdownPlugin extends Plugin {
       // Document was deleted on Unmarkdown, re-create it
       if (err instanceof APIError && (err.status === 404 || err.status === 400)) {
         new Notice("Document not found on Unmarkdown. Creating a new one.");
-        await this.app.fileManager.processFrontMatter(file, (fm) => {
+        await this.app.fileManager.processFrontMatter(file, (fm: Record<string, unknown>) => {
           delete fm["unmarkdown_id"];
           delete fm["unmarkdown_url"];
         });
