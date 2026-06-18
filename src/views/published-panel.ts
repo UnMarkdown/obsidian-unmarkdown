@@ -193,10 +193,10 @@ export class PublishedPanel extends ItemView {
       const fm = cache?.frontmatter;
       if (!fm) continue;
 
-      const id = fm["unmarkdown_id"];
+      const id: unknown = (fm as Record<string, unknown>)["unmarkdown_id"];
       if (typeof id !== "string") continue;
 
-      const url = fm["unmarkdown_url"];
+      const url: unknown = (fm as Record<string, unknown>)["unmarkdown_url"];
       notes.push({
         file,
         id,

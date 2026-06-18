@@ -90,7 +90,7 @@ export class UnmarkdownAPI {
       return this.request(url, method, body, retries + 1);
     }
 
-    return { status: response.status, json: response.json };
+    return { status: response.status, json: response.json as Record<string, unknown> };
   }
 
   private throwIfError(
@@ -246,5 +246,5 @@ export class UnmarkdownAPI {
 }
 
 function sleep(ms: number): Promise<void> {
-  return new Promise((resolve) => setTimeout(resolve, ms));
+  return new Promise((resolve) => activeWindow.setTimeout(resolve, ms));
 }

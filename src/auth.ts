@@ -16,6 +16,17 @@ import {
 const TOKEN_ENDPOINT = "https://unmarkdown.com/api/oauth/token";
 const AUTHORIZE_ENDPOINT = "https://unmarkdown.com/api/oauth/authorize";
 
+interface TokenSuccessResponse {
+  access_token: string;
+  refresh_token: string;
+  expires_in: number;
+  scope?: string;
+}
+
+interface TokenErrorResponse {
+  error_description?: string;
+}
+
 /**
  * Start the OAuth authorization flow.
  * Generates PKCE pair, stores state, and opens browser to consent screen.
@@ -90,20 +101,21 @@ export async function handleOAuthCallback(
     });
 
     if (response.status !== 200) {
-      const errMsg =
-        response.json?.error_description || "Token exchange failed";
+      const errJson = response.json as TokenErrorResponse;
+      const errMsg = errJson?.error_description || "Token exchange failed";
       new Notice(`Authorization failed: ${errMsg}`);
       clearPendingOAuth(plugin);
       return;
     }
 
-    const { access_token, refresh_token, expires_in, scope } = response.json;
+    const { access_token, refresh_token, expires_in, scope } =
+      response.json as TokenSuccessResponse;
 
     // Store tokens
     plugin.settings.accessToken = access_token;
     plugin.settings.refreshToken = refresh_token;
     plugin.settings.tokenExpiresAt = Date.now() + expires_in * 1000;
-    plugin.settings.scope = scope;
+    plugin.settings.scope = scope ?? "";
     plugin.settings.pendingOAuthVerifier = "";
     plugin.settings.pendingOAuthState = "";
     await plugin.saveSettings();
@@ -152,7 +164,8 @@ export async function refreshAccessToken(
       return false;
     }
 
-    const { access_token, refresh_token, expires_in } = response.json;
+    const { access_token, refresh_token, expires_in } =
+      response.json as TokenSuccessResponse;
     plugin.settings.accessToken = access_token;
     plugin.settings.refreshToken = refresh_token;
     plugin.settings.tokenExpiresAt = Date.now() + expires_in * 1000;

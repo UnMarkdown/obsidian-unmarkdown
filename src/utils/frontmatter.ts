@@ -13,7 +13,7 @@ export function getUnmarkdownId(app: App, file: TFile): string | null {
   const cache = app.metadataCache.getFileCache(file);
   const fm = cache?.frontmatter;
   if (!fm) return null;
-  const id = fm["unmarkdown_id"];
+  const id: unknown = (fm as Record<string, unknown>)["unmarkdown_id"];
   return typeof id === "string" ? id : null;
 }
 
@@ -25,7 +25,7 @@ export function getUnmarkdownUrl(app: App, file: TFile): string | null {
   const cache = app.metadataCache.getFileCache(file);
   const fm = cache?.frontmatter;
   if (!fm) return null;
-  const url = fm["unmarkdown_url"];
+  const url: unknown = (fm as Record<string, unknown>)["unmarkdown_url"];
   return typeof url === "string" ? url : null;
 }
 
