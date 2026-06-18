@@ -1,30 +1,49 @@
 /**
  * Clipboard utilities for writing HTML + plain text.
  *
- * Uses the modern Clipboard API with ClipboardItem for rich text copying.
- * Wraps HTML in a white background container so dark mode email clients
- * don't show dark-on-dark text.
+ * navigator.clipboard.write() with ClipboardItem does not reliably write
+ * text/html in Obsidian's Electron renderer process. Using contentEditable
+ * + execCommand instead, with Obsidian's preferred DOM APIs throughout.
  */
 
 /**
  * Write HTML and plain text to the clipboard.
+ * The text/plain fallback is derived from the element's text content.
  */
 export async function writeToClipboard(
   html: string,
-  plainText: string
+  _plainText: string
 ): Promise<void> {
-  // Wrap in a white background container for dark mode email clients
   const wrappedHtml = `<div style="background-color:#ffffff !important;color:#000000;padding:0;margin:0;">${html}</div>`;
 
-  const htmlBlob = new Blob([wrappedHtml], { type: "text/html" });
-  const textBlob = new Blob([plainText], { type: "text/plain" });
+  // Parse via DOMParser to avoid direct innerHTML assignment
+  const parser = new DOMParser();
+  const parsed = parser.parseFromString(wrappedHtml, "text/html");
+  const importedBody = activeDocument.importNode(parsed.body, true);
 
-  await navigator.clipboard.write([
-    new ClipboardItem({
-      "text/html": htmlBlob,
-      "text/plain": textBlob,
-    }),
-  ]);
+  // Off-screen editable container using Obsidian's preferred DOM helpers
+  const container = activeDocument.body.createDiv();
+  container.contentEditable = "true";
+  container.setCssStyles({
+    position: "fixed",
+    left: "-9999px",
+    top: "0",
+    opacity: "0",
+    pointerEvents: "none",
+  });
+  container.appendChild(importedBody);
+
+  try {
+    const range = activeDocument.createRange();
+    range.selectNodeContents(container);
+    const sel = activeWindow.getSelection();
+    sel?.removeAllRanges();
+    sel?.addRange(range);
+    activeDocument.execCommand("copy");
+    sel?.removeAllRanges();
+  } finally {
+    container.remove();
+  }
 }
 
 /**
